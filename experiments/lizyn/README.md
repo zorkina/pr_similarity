@@ -74,6 +74,24 @@ inference access and available API balance remain unverified. Real runs,
 spending controls and changes to candidate agent configuration are separate
 from these readiness checks.
 
+## Bounded inference smoke
+
+The separate `lizyn-api-smoke.yml` workflow runs only when its workflow file or
+`check_inference_access.py` changes on the experiment branch. Each job sends
+exactly one request to the standard OpenAI Responses endpoint with a fixed
+three-word prompt, GPT-6 Luna medium, at most 128 output tokens including
+reasoning, no tools, no retries, and response storage disabled. It can incur a
+small API charge; it does not run a benchmark task or establish an available
+account balance. A response truncated at this deliberately small token limit
+still demonstrates inference access.
+
+The public receipt contains only fixed classifications, numeric token usage,
+and predefined request settings. Generated text, raw errors, headers, account
+identifiers and credentials are never logged or uploaded. Error codes are
+matched against a fixed allowlist, so provider messages cannot reflect key
+fragments into the receipt. Future benchmark runs need their own scope and
+resource controls; this smoke request does not authorize an unbounded run.
+
 ## Local check
 
 From a checkout with the pinned upstream tree at `upstream/` and its prepared
