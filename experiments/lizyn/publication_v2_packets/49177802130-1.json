@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "context": {
+    "branch": "experiments/lizyn-api",
+    "github_run_attempt": "1",
+    "github_run_id": "49177802130",
+    "origin": "https://prsim-viewer-2026.duckdns.org",
+    "public_key_sha256": "851637fcd306771e2defd5e4ee586574da1c35bd2d87f7e537c6481a2065f03a",
+    "publication_workflow": ".github/workflows/lizyn-publish-v2.yml",
+    "ready_artifact_prefix": "lizyn-publication-v2-ready",
+    "repository": "zorkina/pr_similarity",
+    "source_commit": "5d49e7bb41327bd1346ea0640d11445c10d66e43",
+    "source_github_run_id": 49175120577,
+    "workflow_commit": "9199c9828bea7481f9faa25b2d4a7424bfe0b547"
+  },
+  "entries": [
+    {
+      "variant": "candidate-v2",
+      "run_id": "97813e2e-2869-4c64-8fc5-b24e4e4629c1",
+      "artifact_sha256": "430d68a9565e312a88267bf6a2285b188778a9f2c1907a85cb150d83ef9b0a06",
+      "archive_sha256": "4c6b02a191854261e87cc309d7313471d6b40b5a74580531e73261d83284c5dc",
+      "expires_at": 1797204098,
+      "ciphertext_base64": "hIPURxKv1EDPlLKY4f9eF/lZkaL0IsZI1mhuWqkDg+rwZv9YQIYTNgQL+slIQOgmRpQXmbnFZ63t5c+8fIdpiRKNzh1xhxWVugxfFyLEWckjWVwUc5E54mbzYCCJEhqSsUeNenwDqYyZRDrMYfJQ2pIeLV1uo0vgai8eav7IvBgK6k4J/ZIqcAINyNW3MT8yOF2OX12Y3i+18W9xdYzmO6Zh8tpmtXQSmzeQ/4osCumEPbaIjtneZwLDzfDNM32Hx1rYyxxtQ85Ma3tl4oqdPkYNM6c5cj9klQl6pxsiTadIabiv1PmDGLxnkYbqvz1dph8o0CYGEHzibtoQQerxtW+7yoPz4S3R+IOdbuFu/Dsipk5DTBy59H84IKuiCo8AosEWTm2nx+IGhTSr4PSUlx1/38XTPsYgCB8xgP3+d8LEv10/Exm6UP+VZ75764EXkwaGZCww0noPDms8NtZ7aj8j3HDSj8AlkRtcdf4BKMyPj+OFA3h1URLKAl72JaEv"
+    }
+  ]
+}
