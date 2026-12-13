@@ -1,0 +1,72 @@
+name: Lizyn infrastructure preflight
+
+on:
+  push:
+    branches: [experiments/lizyn-api]
+    paths:
+      - .github/workflows/lizyn-benchmark.yml
+      - experiments/lizyn/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lizyn-linux-infrastructure-preflight
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    if: github.repository == 'zorkina/pr_similarity' && github.ref == 'refs/heads/experiments/lizyn-api'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out experiment commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Initialize readiness receipt
+        run: >-
+          python3 experiments/lizyn/preflight.py
+          --receipt "$RUNNER_TEMP/lizyn-readiness.json"
+          --initialize
+
+      - name: Check out pinned benchmark
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: yandex/pr_similarity
+          ref: 7212090dd9c3e294460d60b5138c9ea0a2c6b71d
+          path: upstream
+          persist-credentials: false
+
+      - name: Install Python 3.12.16
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.16'
+
+      - name: Install bubblewrap
+        run: |
+          sudo apt-get update --quiet
+          sudo apt-get install --yes --no-install-recommends bubblewrap
+
+      - name: Set up benchmark
+        working-directory: upstream/benchmark
+        run: make setup PYTHON=python3.12
+
+      - name: Check Linux infrastructure
+        env:
+          PYTHONHASHSEED: '42'
+        run: >-
+          upstream/benchmark/.venv/bin/python experiments/lizyn/preflight.py
+          --upstream upstream
+          --receipt "$RUNNER_TEMP/lizyn-readiness.json"
+
+      - name: Upload readiness receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lizyn-infrastructure-readiness-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/lizyn-readiness.json
+          if-no-files-found: error
+          retention-days: 7
