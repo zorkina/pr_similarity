@@ -15,8 +15,22 @@ from run_api_pilot import RUN_STATUSES, SUMMARY_FIELDS, UPSTREAM_SHA, contains_s
 
 BASKET_SHA = 'ec407a0ea25d2ec4819ad4ede845a2c5d7d832551698b82c9481f2ba3a5e523e'
 PROMPT_SHA = '72367ff34c6c61ef2cc54b59b5c39eb73cfbaaa997b8756aa36dd32da65fe82f'
-SETUP_SHA = '408f90bbdd259669152ae6c97b70bf8dc2af8cf18dd3e4d1e365f746a4a5d12c'
+SETUP_SHA = 'd2940ede939ecb6add6b2801b4cae6f8d038405b43d1a3390e073f7f71018767'
 CONFIG_SHA = '9e7ae64f076bab593792b7f6f6ebb4925ba286f0f1db0343a70372c6c9e798e7'
+
+ACTIVE_CHILD = None
+STOP_SIGNAL = None
+
+
+def request_stop(number, _frame):
+    """Relay cancellation to the native writer, then retain its final evidence."""
+    global STOP_SIGNAL
+    STOP_SIGNAL = number
+    if ACTIVE_CHILD is not None and ACTIVE_CHILD.poll() is None:
+        try:
+            os.killpg(ACTIVE_CHILD.pid, number)
+        except ProcessLookupError:
+            pass
 
 
 def validate_inputs(upstream: Path, config_path: Path) -> Path:
@@ -66,6 +80,9 @@ def validate_inputs(upstream: Path, config_path: Path) -> Path:
 
 
 def execute(upstream: Path, config: Path, basket: Path, output: Path, key: str) -> int:
+    global ACTIVE_CHILD
+    if STOP_SIGNAL is not None:
+        return 128 + STOP_SIGNAL
     environment = os.environ.copy()
     environment['LIZYN_OPENAI_API_KEY'] = key
     command = [
@@ -77,6 +94,9 @@ def execute(upstream: Path, config: Path, basket: Path, output: Path, key: str) 
             command, cwd=upstream / 'benchmark', env=environment,
             stdout=console, stderr=subprocess.STDOUT, start_new_session=True,
         )
+        ACTIVE_CHILD = process
+        if STOP_SIGNAL is not None:
+            request_stop(STOP_SIGNAL, None)
         try:
             return process.wait(timeout=12600)
         except subprocess.TimeoutExpired:
@@ -87,6 +107,8 @@ def execute(upstream: Path, config: Path, basket: Path, output: Path, key: str) 
                 os.killpg(process.pid, signal.SIGKILL)
                 process.wait()
             return 124
+        finally:
+            ACTIVE_CHILD = None
 
 
 def main() -> int:
@@ -95,6 +117,8 @@ def main() -> int:
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--artifacts', type=Path, required=True)
     args = parser.parse_args()
+    for number in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(number, request_stop)
     upstream, output, artifacts = (p.resolve() for p in (args.upstream, args.output, args.artifacts))
     artifacts.mkdir(parents=True, exist_ok=True)
     receipt_path = artifacts / 'lizyn-development-v2.json'
@@ -124,6 +148,8 @@ def main() -> int:
         if any(output.iterdir()):
             raise ValueError('Output must be empty; no implicit resume')
         receipt['stage'] = 'run'
+        receipt['status'] = 'running'
+        receipt_path.write_text(json.dumps(receipt, indent=2) + '\n')
         receipt['make_exit_code'] = execute(upstream, config, basket, output, key)
         runs = [p for p in output.iterdir() if p.is_dir() and (p / 'run.json').is_file()]
         if len(runs) != 1:
@@ -155,6 +181,7 @@ def main() -> int:
     except Exception:
         receipt['status'] = 'comparison_failed'
         archive_path.unlink(missing_ok=True)
+    receipt['stop_signal_received'] = STOP_SIGNAL
     receipt_path.write_text(json.dumps(receipt, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(receipt, sort_keys=True))
     return 0 if receipt['status'] == 'evidence_retained' and receipt['make_exit_code'] == 0 else 1

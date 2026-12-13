@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": "one-frozen-five-task-v2-development-run",
-  "created_at": "2026-12-13T22:38:59.249204+00:00",
+  "created_at": "2026-12-13T22:52:04.801695+00:00",
   "upstream_revision": "7212090dd9c3e294460d60b5138c9ea0a2c6b71d",
   "basket_sha256": "ec407a0ea25d2ec4819ad4ede845a2c5d7d832551698b82c9481f2ba3a5e523e",
   "model": "openai/gpt-6-luna",
@@ -19,11 +19,15 @@
   "candidate_v2_qualification_threshold": 0.5840179797345861,
   "source_files_sha256": {
     ".github/workflows/lizyn-development-v2.yml": "b7b6d2ebc2d4ca0aa7c324b39b2d86c549ef89576149a7aeda7bf25462541ecf",
-    "experiments/lizyn/run_development_v2.py": "e00c96902bf5d68c20eed1b5c8aee65a6031095c82c27d3697e1c8bb3672c751",
+    "experiments/lizyn/run_development_v2.py": "9bceb002aa4abf73fdb7e60ee610a3ec9734f2518e5664f5b21b2b55cce2013b",
     "experiments/lizyn/preflight_pandas_setup.py": "b76f3bcf32123152ddef89c64a67ac677dbcb1885efc43f1b7f52147b8554d39",
     "experiments/lizyn/configs/github-api-development-v2.yaml": "9e7ae64f076bab593792b7f6f6ebb4925ba286f0f1db0343a70372c6c9e798e7",
     "experiments/lizyn/configs/focused-pandas-v2.md": "72367ff34c6c61ef2cc54b59b5c39eb73cfbaaa997b8756aa36dd32da65fe82f",
-    "experiments/lizyn/configs/pandas-test-setup.sh": "408f90bbdd259669152ae6c97b70bf8dc2af8cf18dd3e4d1e365f746a4a5d12c"
+    "experiments/lizyn/configs/pandas-test-setup.sh": "d2940ede939ecb6add6b2801b4cae6f8d038405b43d1a3390e073f7f71018767"
   },
-  "follow_up": "A qualifying result may be evaluated by a separately launched paired ten-task run; no automatic tuning or retry loop."
+  "follow_up": "A qualifying result may be evaluated by a separately launched paired ten-task run; no automatic tuning or retry loop.",
+  "preparation_revision": 2,
+  "preparation_fix": "Support frozen pandas revisions without Meson archive wraps; retain best-effort native evidence on SIGINT/SIGTERM.",
+  "supersedes_cancelled_workflow": 49173796226,
+  "cancelled_attempt_usage": "unknown; paid step started during cancellation, no native archive retained"
 }

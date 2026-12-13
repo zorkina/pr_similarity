@@ -147,9 +147,10 @@ for wrap in sorted((ROOT / 'subprojects').glob('*.wrap')):
             require(re.fullmatch(r'[A-Za-z0-9_.+-]+', data[key]) and data[key] not in {'.', '..'},
                     'Unsafe dependency path.')
     wrap_names.append(wrap.stem)
-require(wrap_names == ['fast_float'], 'Unexpected Meson dependency set; review before running.')
-require('/subprojects/*' in (ROOT / '.gitignore').read_text().splitlines(),
-        'Downloaded dependency directory must already be ignored by the frozen source.')
+require(wrap_names in ([], ['fast_float']), 'Unexpected Meson dependency set; review before running.')
+if wrap_names:
+    require('/subprojects/*' in (ROOT / '.gitignore').read_text().splitlines(),
+            'Downloaded dependency directory must already be ignored by the frozen source.')
 
 STATE.mkdir(mode=0o700)
 (STATE / 'tmp').mkdir(mode=0o700)
@@ -195,8 +196,9 @@ else:
     fallback.write_text('__version__ = "0+unknown"\n__git_version__ = None\n')
     version_mode = 'source-only-unknown'
 
-run('dependency-archives', ['meson', 'subprojects', 'download', '--sourcedir', str(ROOT),
-                           '--types', 'file', '--num-processes', '1', *wrap_names], 90)
+if wrap_names:
+    run('dependency-archives', ['meson', 'subprojects', 'download', '--sourcedir', str(ROOT),
+                               '--types', 'file', '--num-processes', '1', *wrap_names], 90)
 run('editable-build', [sys.executable, '-m', 'pip', 'install', '--no-deps', '--no-build-isolation',
                        '--editable', str(ROOT), '-Cbuild-dir=' + str(STATE / 'build'),
                        '-Csetup-args=--wrap-mode=nodownload', '-Csetup-args=-Doptimization=0',
@@ -241,6 +243,7 @@ require(all(current.get(path) == digest for path, digest in original.items()),
         'Setup changed an existing source file.')
 receipt = {'schema_version': 1, 'status': 'passed', 'scope': 'before-source-test-environment',
            'version_metadata': version_mode, 'compiler_jobs': 2, 'optimization': 0,
+           'dependency_wraps': wrap_names,
            'original_source_files_unchanged': True, 'optional_pyarrow': 'not_installed',
            'optional_dependency_test_coverage': 'not_claimed', 'pins': list(PINS)}
 (STATE / 'readiness.json').write_text(json.dumps(receipt, sort_keys=True, indent=2) + '\n')
