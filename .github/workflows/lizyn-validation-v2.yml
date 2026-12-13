@@ -1,0 +1,116 @@
+name: Lizyn conditional v2 ten-task validation
+
+on:
+  push:
+    branches: [experiments/lizyn-api]
+    paths:
+      - experiments/lizyn/launches/validation-v2-2026-12-14.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lizyn-validation-v2
+  cancel-in-progress: false
+
+jobs:
+  validation:
+    if: github.repository == 'zorkina/pr_similarity' && github.ref == 'refs/heads/experiments/lizyn-api' && github.run_attempt == 1
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        variant: [baseline, candidate]
+    steps:
+      - name: Record the job time budget
+        run: printf 'LIZYN_VALIDATION_JOB_STARTED=%s\n' "$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Check out experiment commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Initialize readiness receipt
+        run: >-
+          python3 experiments/lizyn/preflight.py
+          --receipt "$RUNNER_TEMP/lizyn-readiness.json"
+          --initialize
+
+      - name: Check out pinned benchmark
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: yandex/pr_similarity
+          ref: 7212090dd9c3e294460d60b5138c9ea0a2c6b71d
+          path: upstream
+          persist-credentials: false
+
+      - name: Install portable Python 3.12.16
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lizyn-uv-bootstrap"
+          "$RUNNER_TEMP/lizyn-uv-bootstrap/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: uv==0.13.15
+          "$RUNNER_TEMP/lizyn-uv-bootstrap/bin/uv" python install 3.12.16
+          LIZYN_PYTHON_PATH="$("$RUNNER_TEMP/lizyn-uv-bootstrap/bin/uv" python find --managed-python 3.12.16)"
+          printf 'LIZYN_PYTHON=%s\n' "$LIZYN_PYTHON_PATH" >> "$GITHUB_ENV"
+
+      - name: Install bubblewrap
+        run: |
+          sudo apt-get update --quiet
+          sudo apt-get install --yes --no-install-recommends bubblewrap
+
+      - name: Set up benchmark
+        working-directory: upstream/benchmark
+        run: make setup PYTHON="$LIZYN_PYTHON"
+
+      - name: Check Linux infrastructure
+        env:
+          PYTHONHASHSEED: '42'
+        run: >-
+          upstream/benchmark/.venv/bin/python experiments/lizyn/preflight.py
+          --upstream upstream
+          --receipt "$RUNNER_TEMP/lizyn-readiness.json"
+
+      - name: Check shared setup on frozen holdout task three
+        run: >-
+          timeout --signal=TERM --kill-after=15s 1200s
+          upstream/benchmark/.venv/bin/python experiments/lizyn/preflight_pandas_validation_setup.py
+          --upstream upstream
+          --config experiments/lizyn/configs/github-api-validation-v2-${{ matrix.variant }}.yaml
+          --receipt "$RUNNER_TEMP/lizyn-pandas-setup.json"
+          --artifacts "$RUNNER_TEMP/lizyn-pandas-setup-diagnostics"
+
+      - name: Run one frozen ten-task validation variant
+        env:
+          LIZYN_OPENAI_API_KEY: ${{ secrets.LIZYN_OPENAI_API_KEY }}
+        run: >-
+          upstream/benchmark/.venv/bin/python experiments/lizyn/run_validation_v2.py
+          --variant '${{ matrix.variant }}'
+          --upstream upstream
+          --output "$RUNNER_TEMP/lizyn-validation-v2-runs"
+          --artifacts "$RUNNER_TEMP/lizyn-validation-v2-artifacts"
+          --job-started-at "$LIZYN_VALIDATION_JOB_STARTED"
+
+      - name: Upload validation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lizyn-validation-v2-${{ matrix.variant }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/lizyn-validation-v2-artifacts/lizyn-validation-v2-${{ matrix.variant }}.tar.gz
+            ${{ runner.temp }}/lizyn-validation-v2-artifacts/lizyn-validation-v2-${{ matrix.variant }}.json
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Upload credential-free setup diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lizyn-validation-v2-setup-${{ matrix.variant }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/lizyn-pandas-setup.json
+            ${{ runner.temp }}/lizyn-pandas-setup-diagnostics/*.json
+            ${{ runner.temp }}/lizyn-pandas-setup-diagnostics/*.log
+          if-no-files-found: warn
+          retention-days: 7
