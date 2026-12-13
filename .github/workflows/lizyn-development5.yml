@@ -1,0 +1,95 @@
+name: Lizyn five-task development comparison
+
+on:
+  push:
+    branches: [experiments/lizyn-api]
+    paths:
+      - .github/workflows/lizyn-development5.yml
+      - experiments/lizyn/run_development5.py
+      - experiments/lizyn/configs/github-api-development5-baseline.yaml
+      - experiments/lizyn/configs/github-api-development5-candidate.yaml
+      - experiments/lizyn/configs/focused-pandas.md
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lizyn-development5
+  cancel-in-progress: false
+
+jobs:
+  development:
+    if: github.repository == 'zorkina/pr_similarity' && github.ref == 'refs/heads/experiments/lizyn-api'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        variant: [baseline, candidate]
+    steps:
+      - name: Check out experiment commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Initialize readiness receipt
+        run: >-
+          python3 experiments/lizyn/preflight.py
+          --receipt "$RUNNER_TEMP/lizyn-readiness.json"
+          --initialize
+
+      - name: Check out pinned benchmark
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: yandex/pr_similarity
+          ref: 7212090dd9c3e294460d60b5138c9ea0a2c6b71d
+          path: upstream
+          persist-credentials: false
+
+      - name: Install portable Python 3.12.16
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lizyn-uv-bootstrap"
+          "$RUNNER_TEMP/lizyn-uv-bootstrap/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: uv==0.13.15
+          "$RUNNER_TEMP/lizyn-uv-bootstrap/bin/uv" python install 3.12.16
+          LIZYN_PYTHON_PATH="$("$RUNNER_TEMP/lizyn-uv-bootstrap/bin/uv" python find --managed-python 3.12.16)"
+          printf 'LIZYN_PYTHON=%s\n' "$LIZYN_PYTHON_PATH" >> "$GITHUB_ENV"
+
+      - name: Install bubblewrap
+        run: |
+          sudo apt-get update --quiet
+          sudo apt-get install --yes --no-install-recommends bubblewrap
+
+      - name: Set up benchmark
+        working-directory: upstream/benchmark
+        run: make setup PYTHON="$LIZYN_PYTHON"
+
+      - name: Check Linux infrastructure
+        env:
+          PYTHONHASHSEED: '42'
+        run: >-
+          upstream/benchmark/.venv/bin/python experiments/lizyn/preflight.py
+          --upstream upstream
+          --receipt "$RUNNER_TEMP/lizyn-readiness.json"
+
+      - name: Run five-task development variant
+        env:
+          LIZYN_OPENAI_API_KEY: ${{ secrets.LIZYN_OPENAI_API_KEY }}
+        run: >-
+          upstream/benchmark/.venv/bin/python experiments/lizyn/run_development5.py
+          --variant '${{ matrix.variant }}'
+          --upstream upstream
+          --output "$RUNNER_TEMP/lizyn-development5-runs"
+          --artifacts "$RUNNER_TEMP/lizyn-development5-artifacts"
+
+      - name: Upload development evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lizyn-development5-${{ matrix.variant }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/lizyn-development5-artifacts/lizyn-development5.tar.gz
+            ${{ runner.temp }}/lizyn-development5-artifacts/lizyn-development5.json
+          if-no-files-found: warn
+          retention-days: 7

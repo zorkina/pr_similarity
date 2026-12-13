@@ -92,7 +92,24 @@ matched against a fixed allowlist, so provider messages cannot reflect key
 fragments into the receipt. Future benchmark runs need their own scope and
 resource controls; this smoke request does not authorize an unbounded run.
 
-## Local check
+## Five-task development comparison
+
+`lizyn-development5.yml` runs exactly two variants of the frozen
+`pandas-2026H1-5.json` basket, sequentially: baseline, then candidate. Each has
+one worker, no harness retries, the same 1,800-second agent timeout, the same
+runtime/model/medium effort and the unchanged upstream scoring pipeline. The
+candidate adds only `configs/focused-pandas.md`; its exact digest is checked
+before execution. Labels distinguish the variants. The one-task pilot is a
+separate diagnostic population and is not included in the comparison.
+
+Both variants retain all five outcomes, including failures and timeouts. The
+comparison uses full coverage and request-level usage, not only the viewer's
+default success filter. These are two fixed runs, not an automatic optimization
+loop. Native requests can incur API charges; time and attempt controls do not
+constitute a dollar ceiling. The wrapper uses the same private staging and
+credential-scan gate as the pilot and never publishes to the viewer itself.
+
+## One-task pilot
 
 The separate API pilot workflow runs the pinned `pandas-2026H1-1.json` basket
 once using `github-api-pilot.yaml`: one worker, zero harness retries, and a
@@ -109,6 +126,8 @@ claim to detect every possible credential transformation. Subprocess output
 is not streamed into public Actions logs. Incomplete evidence remains marked
 incomplete; retaining an archive does not imply benchmark success. No viewer
 publication occurs in the pilot workflow.
+
+## Local infrastructure check
 
 From a checkout with the pinned upstream tree at `upstream/` and its prepared
 benchmark environment:
