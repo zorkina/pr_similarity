@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "context": {
+    "branch": "experiments/lizyn-api",
+    "github_run_attempt": "1",
+    "github_run_id": "49170680064",
+    "origin": "https://prsim-viewer-2026.duckdns.org",
+    "public_key_sha256": "07a861f43cd5ca13480aa41437b08139f8dba6bc28ce458d81c021fc5d74c199",
+    "repository": "zorkina/pr_similarity",
+    "workflow_commit": "4816467456c7a0be47d0255db02d960dccc77fb6"
+  },
+  "entries": [
+    {
+      "variant": "baseline",
+      "run_id": "1426295a-b728-49f2-88cd-78f93b966aab",
+      "artifact_sha256": "701428ea57c347fc759d3283b820c65ed415553f3b165af8c0cdc9843f8898da",
+      "archive_sha256": "606da593d2d7e323db94c31baa21338d74aee2d4e86b9d7011b01c934945f836",
+      "expires_at": 1797200016,
+      "ciphertext_base64": "NG9O3walTDdgBgKGjaq4bIJfwSK+TCpKtDgZj+jTlGKkcZviXNHRPTjBAbJ8E66nghbPBExJ+yffmdPy8QmO8IsEw20O5+LKAJ84FQH/Xr/uPCaczz6zivymX7JV9YsxrbOtyMHmgp3V9tsy8qw7zIyUSko5AsNqIbfdCmt7wvluQeCK5i5SV1E6MbWnzi9BouTOUX2zD4cBajWwzHOa5BEcD6Tcp1yK+cyTMDrPnKQpIwkgYiSE1Kjf+/RR5vkPxLtrKf2SIrGS7LUPvUCPuA4h7SgN+kIxpFGospTU+HwlPSRTT+T536fR0kpb8MKkignpXMu+S9JyR6ansLsztgXcklIRkbwRxgC+HWpBZ0aacL4muxPvkaTodQCs5Y4f204+TyKITl7jvFFJLJlu2wcCq8MXdIH/+nLZlMGTCG6SSkIQ6bd+sU4tr+bxgFNKQpAcdPvEp/GZtJaKkBX9AnMYl18yQ+dFabWrnyUPUV0AFrLJNSACoSpqOyOuiNyx"
+    },
+    {
+      "variant": "candidate",
+      "run_id": "50c94c0e-592b-4d68-ae95-486693dc894b",
+      "artifact_sha256": "297cc1a26b95f927b216623a2f20aa4821b35e520895b2744b16f7f6c37a44cb",
+      "archive_sha256": "be6431220f761b86a4965e135681453bc982c7914ae43e7701a34dbc9046fa0c",
+      "expires_at": 1797200018,
+      "ciphertext_base64": "jKCzLeKDLkkXaBrAuayKZN9ltoS36DB0ur85FUWEhrEqXptyE/01AKqAInfYwjZYZ+ngXUklxDDyMh5LU5YuIM+qiGqg5SwHijVEcsBuhzvk/Bqpro6O9QWRcRlKAJgwhMmxq08MXa5+jblQgtz8aaTbBGBLf/qwQ3u0r3gHUwIr9bcZfckAOLRHJuAkll3FZpBoOIrGqNGVbej3wjwl7eLbozARopyGBLtvzJ1JBKmQQcaAKesIG8rEKx2dzL3IeDKlunuB7jTXPI6tvt5VqE3i01g/FDNi7VJU2sVWQSH3uBiauYzdcPN6cCYl+hcIgvmplKTjKDeEqCpwWa6Y81rB8tA8TNhzHEFwbXFk+FVSt3nacsZ0v227x/K+V1v7H7jzJp+qlq2VHiIqq3pWgY6cPm5Lo8gPcg4M2G6zhCZbQQCBgS5oMk/sWTPybvTXJkKxtDiy3ENo28rsNXlZ7UgluY0F1IRzMLPrGhr2/zcGVzyQ5BLERz/w1W1ONE7j"
+    }
+  ]
+}
