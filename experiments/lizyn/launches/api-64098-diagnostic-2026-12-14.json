@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "scope": "api-64098-zero-model-before-vs-retained-patch",
+  "source_github_run_id": 49175120577,
+  "source_run_attempt": 1,
+  "source_commit": "5d49e7bb41327bd1346ea0640d11445c10d66e43",
+  "source_run_id": "97813e2e-2869-4c64-8fc5-b24e4e4629c1",
+  "artifact_id": 16701878245,
+  "zip_sha256": "430d68a9565e312a88267bf6a2285b188778a9f2c1907a85cb150d83ef9b0a06",
+  "archive_sha256": "4c6b02a191854261e87cc309d7313471d6b40b5a74580531e73261d83284c5dc",
+  "task_id": "change:b4e8e1ecaf0c340e5a37e4556bc067d08c53368b408dca88d102ba645c0c97fd",
+  "task_ordinal": 2,
+  "before_revision": "03282b1b68fff29946e3d49f4383b1895a0b5b58",
+  "before_tree": "e8caf7ed91023e18d469dc4e48d45f217ee88b14",
+  "retained_diff_sha256": "91a14afbabf19091e8be36bf0e0bc84c789ccf5086f36c499bf40d28eecdec4e",
+  "setup_sha256": "d2940ede939ecb6add6b2801b4cae6f8d038405b43d1a3390e073f7f71018767",
+  "config_sha256": "9e7ae64f076bab593792b7f6f6ebb4925ba286f0f1db0343a70372c6c9e798e7",
+  "upstream_revision": "7212090dd9c3e294460d60b5138c9ea0a2c6b71d",
+  "model_calls": 0,
+  "arms": [
+    "before",
+    "retained-agent-patch"
+  ],
+  "build_order": "setup-pristine-before-then-apply-retained-patch",
+  "pytest_command": "python -m pytest pandas/tests/api/test_api.py",
+  "setup_timeout_seconds_per_arm": 600,
+  "pytest_timeout_seconds_per_arm": 120,
+  "script_sha256": "00b5d12b957e1baec76f6145a47c873bfcf60d5d61bd8bbb1270e58fcf672d85",
+  "workflow_sha256": "c66d596747c7ea8f78102a3b6877f6add8ab4f9119b5d0ddd49c0f9b6d78345e"
+}

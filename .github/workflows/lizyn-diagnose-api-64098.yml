@@ -1,0 +1,108 @@
+name: Lizyn API assertion diagnostic
+
+on:
+  push:
+    branches: [experiments/lizyn-api]
+    paths:
+      - experiments/lizyn/launches/api-64098-diagnostic-2026-12-14.json
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: lizyn-api-64098-diagnostic
+  cancel-in-progress: false
+
+jobs:
+  diagnose:
+    if: github.repository == 'zorkina/pr_similarity' && github.ref == 'refs/heads/experiments/lizyn-api' && github.run_attempt == '1'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out reviewed diagnostic
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Initialize diagnostic receipt
+        run: >-
+          python3 experiments/lizyn/diagnose_api_64098.py --phase initialize
+          --inputs "$RUNNER_TEMP/lizyn-api-64098-inputs"
+          --artifacts "$RUNNER_TEMP/lizyn-api-64098-artifacts"
+
+      - name: Download only the verified retained agent patch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: >-
+          python3 experiments/lizyn/diagnose_api_64098.py --phase download
+          --inputs "$RUNNER_TEMP/lizyn-api-64098-inputs"
+          --artifacts "$RUNNER_TEMP/lizyn-api-64098-artifacts"
+
+      - name: Check out pinned benchmark
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: yandex/pr_similarity
+          ref: 7212090dd9c3e294460d60b5138c9ea0a2c6b71d
+          path: upstream
+          persist-credentials: false
+
+      - name: Install portable Python 3.12.16
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lizyn-uv-bootstrap"
+          "$RUNNER_TEMP/lizyn-uv-bootstrap/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: uv==0.13.15
+          "$RUNNER_TEMP/lizyn-uv-bootstrap/bin/uv" python install 3.12.16
+          LIZYN_PYTHON_PATH="$("$RUNNER_TEMP/lizyn-uv-bootstrap/bin/uv" python find --managed-python 3.12.16)"
+          printf 'LIZYN_PYTHON=%s\n' "$LIZYN_PYTHON_PATH" >> "$GITHUB_ENV"
+
+      - name: Install bubblewrap
+        run: |
+          sudo apt-get update --quiet
+          sudo apt-get install --yes --no-install-recommends bubblewrap
+
+      - name: Set up pinned benchmark
+        working-directory: upstream/benchmark
+        run: make setup PYTHON="$LIZYN_PYTHON"
+
+      - name: Compare fresh before and retained-patch environments
+        run: >-
+          timeout --signal=TERM --kill-after=20s 1550s
+          upstream/benchmark/.venv/bin/python experiments/lizyn/diagnose_api_64098.py --phase run
+          --upstream upstream
+          --inputs "$RUNNER_TEMP/lizyn-api-64098-inputs"
+          --artifacts "$RUNNER_TEMP/lizyn-api-64098-artifacts"
+
+      - name: Upload bounded diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lizyn-api-64098-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/lizyn-api-64098-diagnostic.json
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/before-setup.log
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/before-pytest.log
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/before-python-prepare.log
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/before-python-check.log
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/before-setup-download-wheels.log
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/before-setup-install-wheels.log
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/before-setup-dependency-check.log
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/before-setup-dependency-archives.log
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/before-setup-editable-build.log
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/before-setup-source-import.log
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/before-setup-pytest-smoke.log
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/before-pytest.xml
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/retained-agent-patch-setup.log
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/retained-agent-patch-pytest.log
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/retained-agent-patch-python-prepare.log
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/retained-agent-patch-python-check.log
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/retained-agent-patch-setup-download-wheels.log
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/retained-agent-patch-setup-install-wheels.log
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/retained-agent-patch-setup-dependency-check.log
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/retained-agent-patch-setup-dependency-archives.log
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/retained-agent-patch-setup-editable-build.log
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/retained-agent-patch-setup-source-import.log
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/retained-agent-patch-setup-pytest-smoke.log
+            ${{ runner.temp }}/lizyn-api-64098-artifacts/retained-agent-patch-pytest.xml
+          if-no-files-found: warn
+          retention-days: 7
