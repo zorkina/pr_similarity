@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "scope": "one-five-task-development-v3",
+  "upstream_revision": "7212090dd9c3e294460d60b5138c9ea0a2c6b71d",
+  "basket_sha256": "ec407a0ea25d2ec4819ad4ede845a2c5d7d832551698b82c9481f2ba3a5e523e",
+  "prompt_sha256": "393a125ab3f19c18eba4431107695562a34ecf3647ea08058d53370bb9bc38bd",
+  "setup_sha256": "d2940ede939ecb6add6b2801b4cae6f8d038405b43d1a3390e073f7f71018767",
+  "config_sha256": "665c660025a37d6e213439cf393cee5c84bd6505e3bb1bb45719dbf1866bc3a3",
+  "script_sha256": "72792dbc89142abceb616cf6a4fbc6f34d45338cb17dfb713bc7a16b5f406b78",
+  "workflow_sha256": "327a0ae7fda9d0236dc6605aa36774f5da66837834167bf882e8c42bd7fd5ef1",
+  "proposal_sha256": "aff80d8f03b53cc28228a5f73b8773b1234967f954fbf8c05eb169f5828a18ce",
+  "model": "openai/gpt-6-luna",
+  "reasoning_effort": "medium",
+  "runtime": "opencode:v1.19.6",
+  "tasks_planned": 5,
+  "workers": 1,
+  "native_attempt_limit_per_task": 1,
+  "agent_timeout_seconds": 1800,
+  "setup_timeout_seconds": 600,
+  "native_wall_timeout_seconds": 12600,
+  "grace_seconds": 15,
+  "maximum_new_runs": 1,
+  "automatic_followup_runs": false,
+  "ten_task_results_used_for_design": false,
+  "publication_policy": "publish_all_observed_outcomes_regardless_of_direction",
+  "comparison_metric": "LCpr_LCf_loc_weighted",
+  "comparison_references": {
+    "original_baseline": {
+      "run_id": "1426295a-b728-49f2-88cd-78f93b966aab",
+      "LCpr_LCf": 0.5790179797345861
+    },
+    "development_v2": {
+      "run_id": "97813e2e-2869-4c64-8fc5-b24e4e4629c1",
+      "LCpr_LCf": 0.6073706340073719
+    }
+  }
+}
