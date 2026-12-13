@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "scope": "one-frozen-five-task-v2-development-run",
+  "created_at": "2026-12-13T22:38:59.249204+00:00",
+  "upstream_revision": "7212090dd9c3e294460d60b5138c9ea0a2c6b71d",
+  "basket_sha256": "ec407a0ea25d2ec4819ad4ede845a2c5d7d832551698b82c9481f2ba3a5e523e",
+  "model": "openai/gpt-6-luna",
+  "reasoning_effort": "medium",
+  "tasks": 5,
+  "workers": 1,
+  "native_retries": 0,
+  "agent_timeout_seconds": 1800,
+  "setup_timeout_seconds": 600,
+  "setup_only_preflight_required": true,
+  "preflight_model_calls": 0,
+  "numeric_dollar_cap": null,
+  "primary_metric": "viewer-default LCpr/LCf with all five tasks",
+  "baseline_score": 0.5790179797345861,
+  "candidate_v2_qualification_threshold": 0.5840179797345861,
+  "source_files_sha256": {
+    ".github/workflows/lizyn-development-v2.yml": "b7b6d2ebc2d4ca0aa7c324b39b2d86c549ef89576149a7aeda7bf25462541ecf",
+    "experiments/lizyn/run_development_v2.py": "e00c96902bf5d68c20eed1b5c8aee65a6031095c82c27d3697e1c8bb3672c751",
+    "experiments/lizyn/preflight_pandas_setup.py": "b76f3bcf32123152ddef89c64a67ac677dbcb1885efc43f1b7f52147b8554d39",
+    "experiments/lizyn/configs/github-api-development-v2.yaml": "9e7ae64f076bab593792b7f6f6ebb4925ba286f0f1db0343a70372c6c9e798e7",
+    "experiments/lizyn/configs/focused-pandas-v2.md": "72367ff34c6c61ef2cc54b59b5c39eb73cfbaaa997b8756aa36dd32da65fe82f",
+    "experiments/lizyn/configs/pandas-test-setup.sh": "408f90bbdd259669152ae6c97b70bf8dc2af8cf18dd3e4d1e365f746a4a5d12c"
+  },
+  "follow_up": "A qualifying result may be evaluated by a separately launched paired ten-task run; no automatic tuning or retry loop."
+}

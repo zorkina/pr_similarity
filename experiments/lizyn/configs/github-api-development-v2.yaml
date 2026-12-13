@@ -1,0 +1,54 @@
+# Frozen generic v2 instruction plus source-built pandas test environment.
+schema_version: 1
+workers: 1
+tags:
+- candidate5-v2
+- source-tests
+- requirements-check
+agent:
+  name: lizyn-candidate5-v2-source-tests-luna-medium-api
+  runtime: opencode:v1.19.6
+  auth:
+    mode: api_key
+    profile: null
+    refresh_timeout_seconds: 30
+    expiry_margin_seconds: 60
+  config:
+    opencode_json:
+      model: openai/gpt-6-luna
+      permission:
+        '*': allow
+      provider:
+        openai:
+          models:
+            gpt-6-luna:
+              options:
+                reasoningEffort: medium
+      instructions:
+      - ./focused-pandas-v2.md
+  timeout_seconds: 1800
+  setup:
+    script: ./pandas-test-setup.sh
+    timeout_seconds: 600
+  instructions_file: null
+  retries:
+    max_retries: 0
+    categories: []
+  diff_excludes: []
+  env: {}
+  credentials:
+    OPENAI_API_KEY: LIZYN_OPENAI_API_KEY
+sandbox:
+  backend: bubblewrap
+  executable: bwrap
+  auto_install: true
+shutdown:
+  grace_seconds: 10
+provisioning:
+  cache_dir: ~/.cache/prsimbm-lizyn
+  download_timeout_seconds: 120
+git:
+  timeout_seconds: 120
+  initial_depth: 1
+  max_depth: 4096
+  max_transfer_bytes: 536870912
