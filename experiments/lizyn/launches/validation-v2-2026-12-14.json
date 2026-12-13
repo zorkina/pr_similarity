@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "scope": "paired-ten-task-v2-validation",
+  "upstream_revision": "7212090dd9c3e294460d60b5138c9ea0a2c6b71d",
+  "basket_sha256": "6424bb0d1e8640694b849962b63320579f8a42e21918206147113b4d6a99cb4f",
+  "variants": [
+    "baseline",
+    "candidate"
+  ],
+  "qualification": {
+    "run_id": "97813e2e-2869-4c64-8fc5-b24e4e4629c1",
+    "archive_sha256": "4c6b02a191854261e87cc309d7313471d6b40b5a74580531e73261d83284c5dc",
+    "complete": true,
+    "total_tasks": 5,
+    "completed_tasks": 5,
+    "scored_tasks": 5,
+    "metric": "viewer-default LCpr/LCf",
+    "score": "0.6073706340073719"
+  },
+  "source_files_sha256": {
+    ".github/workflows/lizyn-validation-v2.yml": "d893962148cad177a7528a5101dbe366adc707530c4b0f9ad55882a91d4531ca",
+    "experiments/lizyn/run_validation_v2.py": "9775852013bb6202cb8a2bcbe71855dd12039b30f23f297b14df0d9e8804f080",
+    "experiments/lizyn/preflight_pandas_validation_setup.py": "d18f6dd35b42642972fba081fb393277ff91f2160b5633bd5d5c3360c077351a",
+    "experiments/lizyn/preflight.py": "4478500e2ef2879d8df975320149c5f964d70a6ad66193afa658c1da297c4753",
+    "experiments/lizyn/run_api_pilot.py": "3ad4fa7b045384282de8e0135521fe2e694007a08e8f42f0eacc7d618c3722fc",
+    "experiments/lizyn/configs/github-api-validation-v2-baseline.yaml": "60b81d9a7b0c7db95dde5526a39f99996cf4197263d10d60965a58e2d7bd795c",
+    "experiments/lizyn/configs/github-api-validation-v2-candidate.yaml": "f85e2200bcd760e2496636a4d2b796b9c4067fb912cec02ac7b4896dc7eeb941",
+    "experiments/lizyn/configs/focused-pandas-v2.md": "72367ff34c6c61ef2cc54b59b5c39eb73cfbaaa997b8756aa36dd32da65fe82f",
+    "experiments/lizyn/configs/pandas-test-setup-validation.sh": "e2d10665447dab5fdc1360ed43572b801e1bf71d76669248eca1b3fad60df9f5"
+  }
+}

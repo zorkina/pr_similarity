@@ -148,16 +148,20 @@ unavailable; version-dependent optional coverage remains unverified.
 The corrected development source is commit
 `5d49e7bb41327bd1346ea0640d11445c10d66e43`, workflow
 [49175120577](https://github.com/zorkina/pr_similarity/actions/runs/49175120577).
-Its result is pending. The superseded workflow 49173796226 passed its setup
+All five tasks completed and scored. The measured score is **0.6073706340073719**,
+with 3,160,968 tokens and 90 model requests. This is a 4.8967% relative gain over
+baseline on this development basket; it is not a generalization claim. Native
+pytest checks ran in all five tasks, with a broader API-test failure retained
+for separate diagnosis. The superseded workflow 49173796226 passed its setup
 gate but was cancelled after its API-enabled step had started. No native usage
 archive survived, so its usage is unknown and is not counted as measured zero.
 
 ## Conditional validation on ten different tasks
 
-The prepared `lizyn-validation-v2.yml` has no launch file yet. A complete v2
-development score of at least **0.5840179797345861** is required for launch.
-The eventual manifest must bind the qualifying run and archive, all five
-completed/scored tasks, and hashes of all validation sources.
+The explicit `lizyn-validation-v2.yml` launch records the independently verified
+development result above **0.5840179797345861**. Its manifest binds the qualifying
+run and archive, all five completed/scored tasks, and hashes of all validation
+sources. The paired validation outcomes are not yet available.
 
 The official ten-task basket is disjoint from the development basket by task
 identity and before revision. Its baseline and candidate use the same source

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "scope": "publish-completed-development-v2",
+  "source_github_run_id": 49175120577,
+  "source_commit": "5d49e7bb41327bd1346ea0640d11445c10d66e43",
+  "run_id": "97813e2e-2869-4c64-8fc5-b24e4e4629c1",
+  "artifact_id": 16701878245,
+  "artifact_sha256": "430d68a9565e312a88267bf6a2285b188778a9f2c1907a85cb150d83ef9b0a06",
+  "archive_sha256": "4c6b02a191854261e87cc309d7313471d6b40b5a74580531e73261d83284c5dc",
+  "origin": "https://prsim-viewer-2026.duckdns.org",
+  "owner": "lizyn",
+  "overwrite": false,
+  "model_calls": 0
+}
