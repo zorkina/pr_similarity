@@ -1,8 +1,8 @@
 # Lizyn Linux infrastructure preflight
 
-This stage checks whether a GitHub-hosted Ubuntu 22.04 runner can support the
-Lizyn experiment. It is infrastructure-only: it does not start benchmark tasks,
-authenticate a model account, resolve API credentials or call a model.
+This workflow checks whether a GitHub-hosted Ubuntu 22.04 runner can support the
+Lizyn experiment, and separately checks access to one OpenAI model catalogue
+entry. It does not start benchmark tasks or perform model inference.
 
 The workflow runs on pushes to `experiments/lizyn-api` affecting this directory
 or `.github/workflows/lizyn-benchmark.yml`, and only in `zorkina/pr_similarity`.
@@ -46,7 +46,7 @@ the approved runtime, and checks the fresh private venv unchanged.
 
 ## Result
 
-The only uploaded artifact is `lizyn-readiness.json`. It contains check statuses,
+The infrastructure job uploads only `lizyn-readiness.json`. It contains check statuses,
 pinned runtime/model identifiers, host OS version, free disk space before the
 probe, selected runtime versions/digest and a bounded
 failure code when needed. An isolated Python failure additionally retains at
@@ -59,12 +59,20 @@ receipt stays `incomplete`; inspect the failed Actions step for the cause.
 A passing receipt proves infrastructure preparation only. API access, model
 availability and benchmark execution are not tested by this stage.
 
-## Later API stage
+## Read-only API access check
 
-The exact GitHub repository secret name for a later explicitly enabled API stage
-is **`LIZYN_OPENAI_API_KEY`**. The current workflow has no secret references and
-does not require that secret to exist. Real runs, spending controls and changes
-to candidate agent configuration are outside this preflight.
+The exact GitHub repository secret name is **`LIZYN_OPENAI_API_KEY`**. Only the
+separate access-check step receives it, through its environment. The script
+sends one GET request to `https://api.openai.com/v1/models/gpt-6-luna` using
+verified TLS. It never follows redirects and performs no generation requests.
+The infrastructure job receives no model credentials.
+
+The access job uploads `lizyn-api-access.json`, containing only predefined
+status fields. It never prints or stores the key, response headers, error bodies
+or account details. A successful catalogue read confirms this request worked;
+inference access and available API balance remain unverified. Real runs,
+spending controls and changes to candidate agent configuration are separate
+from these readiness checks.
 
 ## Local check
 

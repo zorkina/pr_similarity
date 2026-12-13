@@ -1,4 +1,4 @@
-name: Lizyn infrastructure preflight
+name: Lizyn benchmark readiness
 
 on:
   push:
@@ -71,5 +71,32 @@ jobs:
         with:
           name: lizyn-infrastructure-readiness-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/lizyn-readiness.json
+          if-no-files-found: error
+          retention-days: 7
+
+  api_access:
+    if: github.repository == 'zorkina/pr_similarity' && github.ref == 'refs/heads/experiments/lizyn-api'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 3
+    steps:
+      - name: Check out access probe
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Check model catalogue access without inference
+        env:
+          LIZYN_OPENAI_API_KEY: ${{ secrets.LIZYN_OPENAI_API_KEY }}
+        run: >-
+          python3 experiments/lizyn/check_api_access.py
+          --receipt "$RUNNER_TEMP/lizyn-api-access.json"
+
+      - name: Upload access receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lizyn-api-access-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/lizyn-api-access.json
           if-no-files-found: error
           retention-days: 7
