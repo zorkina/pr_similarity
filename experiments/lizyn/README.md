@@ -1,6 +1,6 @@
 # Lizyn Linux infrastructure preflight
 
-This stage checks whether a GitHub-hosted Ubuntu 24.04 runner can support the
+This stage checks whether a GitHub-hosted Ubuntu 22.04 runner can support the
 Lizyn experiment. It is infrastructure-only: it does not start benchmark tasks,
 authenticate a model account, resolve API credentials or call a model.
 
@@ -31,10 +31,16 @@ No AppArmor setting or security sysctl is changed. A namespace or Python
 isolation failure fails the job with a bounded error code; there is no fallback
 that runs outside the sandbox.
 
+The initial Ubuntu 24.04 check failed at the real sandbox probe. This revision
+tests Ubuntu 22.04 while retaining every harness isolation control. This runner
+label is available but deprecated; GitHub schedules its retirement for
+[17 April 2027](https://github.com/actions/runner-images/issues/14254).
+
 ## Result
 
 The only uploaded artifact is `lizyn-readiness.json`. It contains check statuses,
-pinned runtime/model identifiers, selected runtime versions/digest and a bounded
+pinned runtime/model identifiers, host OS version, free disk space before the
+probe, selected runtime versions/digest and a bounded
 failure code when needed. It contains no environment dump, host paths, credentials,
 source trees, private homes or raw logs. Artifacts expire after seven days.
 If a checkout or installation step stops the job before probing, the initialized

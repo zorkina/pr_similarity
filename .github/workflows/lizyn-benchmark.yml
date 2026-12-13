@@ -17,7 +17,7 @@ concurrency:
 jobs:
   preflight:
     if: github.repository == 'zorkina/pr_similarity' && github.ref == 'refs/heads/experiments/lizyn-api'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 20
     steps:
       - name: Check out experiment commit

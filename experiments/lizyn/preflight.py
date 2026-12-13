@@ -2,7 +2,9 @@
 
 import argparse
 import json
+import platform
 import re
+import shutil
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -63,6 +65,10 @@ def main() -> int:
         save_receipt(args.receipt, receipt)
 
     try:
+        os_release = platform.freedesktop_os_release()
+        receipt['host_os'] = os_release.get('ID', 'unknown')
+        receipt['host_os_version'] = os_release.get('VERSION_ID', 'unknown')
+        receipt['free_disk_bytes_before_probe'] = shutil.disk_usage(args.upstream).free
         commit = subprocess.run(
             ['git', '-C', str(args.upstream), 'rev-parse', 'HEAD'],
             check=True, capture_output=True, text=True, timeout=10,
@@ -148,6 +154,7 @@ def main() -> int:
         receipt['error'] = {'stage': stage, 'code': code}
         print(f'Infrastructure preflight failed: {stage} ({code}).')
     save_receipt(args.receipt, receipt)
+    print(json.dumps(receipt, sort_keys=True))
     if receipt['status'] != 'passed':
         return 1
     print('Infrastructure preflight passed; model inference was not attempted.')
