@@ -94,6 +94,22 @@ resource controls; this smoke request does not authorize an unbounded run.
 
 ## Local check
 
+The separate API pilot workflow runs the pinned `pandas-2026H1-1.json` basket
+once using `github-api-pilot.yaml`: one worker, zero harness retries, and a
+300-second agent timeout. This is a time-bounded diagnostic, not a token or
+dollar cap and not a full leaderboard comparison. Native OpenCode can make
+multiple requests during that attempt. The wrapper refuses nonempty output
+directories and does not resume earlier OAuth runs.
+
+The pilot uploads only a receipt and the stopped run's harness-validated
+archive. The archive is additionally scanned in memory for the supplied key
+and common complete encodings; failure prevents the archive upload. This
+supplements the harness's redaction and private-state exclusion and does not
+claim to detect every possible credential transformation. Subprocess output
+is not streamed into public Actions logs. Incomplete evidence remains marked
+incomplete; retaining an archive does not imply benchmark success. No viewer
+publication occurs in the pilot workflow.
+
 From a checkout with the pinned upstream tree at `upstream/` and its prepared
 benchmark environment:
 
