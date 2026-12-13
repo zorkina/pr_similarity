@@ -1,0 +1,21 @@
+name: Stop obsolete v2 preparation
+
+on:
+  push:
+    branches: [experiments/lizyn-api]
+    paths: [.github/workflows/lizyn-stop-v2-preparation.yml]
+
+permissions: {}
+
+concurrency:
+  group: lizyn-development-v2
+  cancel-in-progress: true
+
+jobs:
+  stop:
+    if: github.repository == 'zorkina/pr_similarity' && github.ref == 'refs/heads/experiments/lizyn-api'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 1
+    steps:
+      - name: Record preparation cancellation
+        run: echo 'Superseded obsolete setup-only preparation; no model access.'
