@@ -40,10 +40,13 @@ jobs:
           path: upstream
           persist-credentials: false
 
-      - name: Install Python 3.12.16
-        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
-        with:
-          python-version: '3.12.16'
+      - name: Install portable Python 3.12.16
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lizyn-uv-bootstrap"
+          "$RUNNER_TEMP/lizyn-uv-bootstrap/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: uv==0.13.15
+          "$RUNNER_TEMP/lizyn-uv-bootstrap/bin/uv" python install 3.12.16
+          LIZYN_PYTHON_PATH="$("$RUNNER_TEMP/lizyn-uv-bootstrap/bin/uv" python find --managed-python 3.12.16)"
+          printf 'LIZYN_PYTHON=%s\n' "$LIZYN_PYTHON_PATH" >> "$GITHUB_ENV"
 
       - name: Install bubblewrap
         run: |
@@ -52,7 +55,7 @@ jobs:
 
       - name: Set up benchmark
         working-directory: upstream/benchmark
-        run: make setup PYTHON=python3.12
+        run: make setup PYTHON="$LIZYN_PYTHON"
 
       - name: Check Linux infrastructure
         env:

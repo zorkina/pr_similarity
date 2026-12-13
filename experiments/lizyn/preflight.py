@@ -140,7 +140,25 @@ def main() -> int:
                 passed()
 
                 stage = 'isolated_python'
-                probe = sandbox.prepare_python(bindings={})
+                try:
+                    probe = sandbox.prepare_python(bindings={})
+                except Exception:
+                    # These bootstrap logs come from an empty source tree and
+                    # a credential-free environment. Keep only bounded excerpts.
+                    diagnostics = []
+                    for name in ('python-prepare.log', 'python-check.log'):
+                        log = root / 'runtime' / name
+                        if log.is_file():
+                            with log.open('rb') as stream:
+                                stream.seek(0, 2)
+                                stream.seek(max(0, stream.tell() - 2048))
+                                excerpt = stream.read().decode('utf-8', errors='replace')
+                            diagnostics.append({
+                                'stage': name.removesuffix('.log'),
+                                'excerpt': excerpt.replace(str(root), '<preflight>'),
+                            })
+                    receipt['python_bootstrap_diagnostics'] = diagnostics
+                    raise
                 if probe.version != PYTHON_VERSION:
                     raise ValueError('Unexpected isolated Python version.')
                 passed()
