@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "context": {
+    "branch": "experiments/lizyn-api",
+    "github_run_attempt": "1",
+    "github_run_id": "49193640135",
+    "origin": "https://prsim-viewer-2026.duckdns.org",
+    "public_key_sha256": "1a38dc974ddb648f5fba4be59dab53fa6c5a2b77bef35e4cb421b451a442d035",
+    "publication_workflow": ".github/workflows/lizyn-publish-validation-v2.yml",
+    "ready_artifact_prefix": "lizyn-publication-validation-v2-ready",
+    "repository": "zorkina/pr_similarity",
+    "source_commit": "9199c9828bea7481f9faa25b2d4a7424bfe0b547",
+    "source_github_run_id": 49177802348,
+    "workflow_commit": "4b782454bdc0ee441d4bcb58209c2a83ca0d7c5c"
+  },
+  "entries": [
+    {
+      "variant": "baseline",
+      "run_id": "b358d5cb-6a49-4dee-bdf5-4a974032d828",
+      "artifact_sha256": "bcb1b6b2f3649db3134f851e8315a02c1ca545a9946ae827be15265cb455c67d",
+      "archive_sha256": "72545e8ebad081d3b15630bedeaef73c192190f7da7d3ba2cf3944fca8635bb3",
+      "expires_at": 1797212823,
+      "ciphertext_base64": "eIJZODgvj8A6hzPZzmLw+MSYK6Gs5mPy33bUp4clzFXd1eTzHzdZA3ZwKQwfZjewSo1nGb8VOw9x/3RqNQVnGoc+QMgSx5OLXhxrSZJ4XI3Y0RvinZhMfuC8kRTD5a8rCuLWyrHMXpaHKWzL2Za3MMbolE1J4uD9rPkQcCLE/dtesngIRph+Qb00JrbjvG8sDZ2BneRVl/aaOxnkeFRklFxqkDJ5ZG3ysPn/cTbGAs0D6tet4Kr8Mp/1KUW4dE/R5QhWtkg4PM7cJrKP7i00s8H3OwXmsRwUmNwkwiUvZ493mLwGE+Px6EgRu38GKNnIDjPe+vpGIOaRuarerius5eCgNbaydgdu5YTmnWGLXGOArsmf1HjiJFdSi5EHBn/74rvXH6k4UDhrrSG7M201UBAbv0PE0pLu2SPNY6eZHqvXk75jnOIZdbr/IuoGA5vsMxHL53zG24mtIaJUDrtfv5BvKZaMllaoUfTxZ0aHz7NiTxZcx4c7onDyNIcWH+/7"
+    },
+    {
+      "variant": "candidate",
+      "run_id": "b79f2dec-3c0b-4be9-9b07-a75b815c09b6",
+      "artifact_sha256": "a8ffbbe264cb99059106090fb408b2be4989f0f25ee9c3912555b8f627533446",
+      "archive_sha256": "c36a42a75f39041042eaf7f7eae210e1c4e311a00fdbc6ce5b27597923f6d329",
+      "expires_at": 1797212823,
+      "ciphertext_base64": "Fowd5CPVpgCVovNAE3cn+KfFWABePVJb2bZ4tRMRhBy619vqb+EI5VBGVgAqRBgtz3N9eUeiSirmoO37WhuwGtKo1QRv+uzd7B45zD3dbc1rHER5yod2Am8J+4g3dG8uaQ2zCENI6H1fHdxtRY3NfuQpO3rKzslIXi7LH8GX/i9YedmQlY3PClp5n8JkBNSBDXLjhFMBoyn8vfFXxNLl7Ig0WtEpWxq4idroP0ZoJZs0FQMIqEwxbIS4IqdZsiYnPq4V9MUUOVlPELSUf55mFxCuuYqYZ3lajEl0bKiwHQfrNyUkj/U0baSn/1aUaQ21kjcf35bCNu9S7JGvEsPNShQqT3qpQYLaEtDgnLuHBPPYjj2PgNvG7LnGna8wEoU1vlH4ilPEf0QpvFd6zoeo5K3GKH2hBHp59DQR5MzrZNzFPMOs+9ZcmmBNoNcXzHJJyWU3H+TkZJlPASnpEVU3yMABYJtP2Iu6NBcB5Ej0W76xXSK6cve7doEWeQwaFjOR"
+    }
+  ]
+}
