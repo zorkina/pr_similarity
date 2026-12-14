@@ -1,0 +1,98 @@
+name: Lizyn publish completed v3 run
+
+on:
+  push:
+    branches: [experiments/lizyn-api]
+    paths:
+      - experiments/lizyn/launches/publication-v3-2026-12-14.json
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: lizyn-publish-v3
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'zorkina/pr_similarity' && github.ref == 'refs/heads/experiments/lizyn-api'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out reviewed publication code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Check out pinned benchmark
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: yandex/pr_similarity
+          ref: 7212090dd9c3e294460d60b5138c9ea0a2c6b71d
+          path: upstream
+          persist-credentials: false
+
+      - name: Install portable Python 3.12.16
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lizyn-uv-bootstrap"
+          "$RUNNER_TEMP/lizyn-uv-bootstrap/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: uv==0.13.15
+          "$RUNNER_TEMP/lizyn-uv-bootstrap/bin/uv" python install 3.12.16
+          LIZYN_PYTHON_PATH="$("$RUNNER_TEMP/lizyn-uv-bootstrap/bin/uv" python find --managed-python 3.12.16)"
+          printf 'LIZYN_PYTHON=%s\n' "$LIZYN_PYTHON_PATH" >> "$GITHUB_ENV"
+
+      - name: Set up publication client
+        working-directory: upstream/benchmark
+        run: make setup PYTHON="$LIZYN_PYTHON"
+
+      - name: Verify fixed v3 archive and prepare ephemeral public key
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: >-
+          upstream/benchmark/.venv/bin/python experiments/lizyn/publish_development_v3.py
+          --phase prepare --upstream upstream
+          --private "$RUNNER_TEMP/lizyn-publication-v3-private"
+          --ready "$RUNNER_TEMP/lizyn-publication-v3-ready"
+          --artifacts "$RUNNER_TEMP/lizyn-publication-v3-artifacts"
+
+      - name: Upload public readiness evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lizyn-publication-v3-ready-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/lizyn-publication-v3-ready/ready.json
+            ${{ runner.temp }}/lizyn-publication-v3-ready/public.pem
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Wait for encrypted grant and publish the v3 run once
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: >-
+          upstream/benchmark/.venv/bin/python experiments/lizyn/publish_development_v3.py
+          --phase publish --upstream upstream
+          --private "$RUNNER_TEMP/lizyn-publication-v3-private"
+          --ready "$RUNNER_TEMP/lizyn-publication-v3-ready"
+          --artifacts "$RUNNER_TEMP/lizyn-publication-v3-artifacts"
+
+      - name: Upload publication receipts and recovery evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lizyn-publication-v3-result-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/lizyn-publication-v3-artifacts/publication.json
+            ${{ runner.temp }}/lizyn-publication-v3-artifacts/candidate-v3-publication.tar.gz
+            ${{ runner.temp }}/lizyn-publication-v3-artifacts/candidate-v3-pending-payload.tar.gz
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Remove ephemeral private material
+        if: always()
+        run: >-
+          python3 experiments/lizyn/publish_development_v3.py
+          --phase cleanup --upstream upstream
+          --private "$RUNNER_TEMP/lizyn-publication-v3-private"
+          --ready "$RUNNER_TEMP/lizyn-publication-v3-ready"
+          --artifacts "$RUNNER_TEMP/lizyn-publication-v3-artifacts"
