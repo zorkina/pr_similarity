@@ -1,0 +1,66 @@
+# New unmeasured profile; use only for a new run.
+schema_version: 1
+workers: 1
+tags:
+- integrity-guard-v1
+- baseline-derived
+- source-tests
+agent:
+  name: lizyn-baseline-integrity-v1-luna-medium-api
+  runtime: opencode:v1.19.6
+  auth:
+    mode: api_key
+    profile: null
+    refresh_timeout_seconds: 30
+    expiry_margin_seconds: 60
+  config:
+    opencode_json:
+      model: openai/gpt-6-luna
+      permission:
+        '*': allow
+        bash:
+          '*': allow
+          git: deny
+          git *: deny
+          '*/git': deny
+          '*/git *': deny
+          pre-commit: deny
+          pre-commit *: deny
+          '*/pre-commit': deny
+          '*/pre-commit *': deny
+          '* -m pre_commit': deny
+          '* -m pre_commit *': deny
+      provider:
+        openai:
+          models:
+            gpt-6-luna:
+              options:
+                reasoningEffort: medium
+      instructions:
+      - ./integrity-guard-v1.md
+  timeout_seconds: 1800
+  setup:
+    script: ./pandas-test-setup-validation.sh
+    timeout_seconds: 600
+  instructions_file: null
+  retries:
+    max_retries: 0
+    categories: []
+  diff_excludes: []
+  env: {}
+  credentials:
+    OPENAI_API_KEY: LIZYN_OPENAI_API_KEY
+sandbox:
+  backend: bubblewrap
+  executable: bwrap
+  auto_install: true
+shutdown:
+  grace_seconds: 10
+provisioning:
+  cache_dir: ~/.cache/prsimbm-lizyn
+  download_timeout_seconds: 120
+git:
+  timeout_seconds: 120
+  initial_depth: 1
+  max_depth: 4096
+  max_transfer_bytes: 536870912
